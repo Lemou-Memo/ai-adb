@@ -16,8 +16,11 @@ class InstallerTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name) / "source"
-        self.home = Path(tmp.name) / "profile with spaces 测试"
+        # The Windows runner may expose TEMP via its 8.3 alias. The installer
+        # canonicalizes CODEX_HOME, including for rollback write targets.
+        base = Path(tmp.name).resolve()
+        self.root = base / "source"
+        self.home = base / "profile with spaces 测试"
         self.home.mkdir()
         for name in (*install.FILES.values(), "install.py"):
             dst = self.root / name
