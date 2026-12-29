@@ -1,0 +1,50 @@
+name: Offline tests and Android builds
+
+"on": [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check runner Python
+        run: python -c "import sys; print(sys.version); assert sys.version_info >= (3, 10)"
+      - name: Run unit tests
+        run: python -B -m unittest discover -s tests -v
+      - name: Simulate independent clients
+        run: python -B simulate.py
+      - name: Build Android artifacts twice with the local SDK
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eu
+          export AI_ADB_JDK="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          for pass in first second; do
+            python -B bridge/build.py --out-dir "$RUNNER_TEMP/$pass"
+            python -B fixture/build.py --out-dir "$RUNNER_TEMP/$pass"
+          done
+          cmp "$RUNNER_TEMP/first/ai-screen.jar" "$RUNNER_TEMP/second/ai-screen.jar"
+          python -B - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          for apk in ("a.apk", "b.apk"):
+              with ZipFile(root / "first" / apk) as a, ZipFile(root / "second" / apk) as b:
+                  for item in ("classes.dex", "AndroidManifest.xml", "resources.arsc"):
+                      if a.read(item) != b.read(item):
+                          raise ValueError(f"Builds differ for {apk} / {item}")
+          PY

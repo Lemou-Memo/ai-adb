@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI ADB"
+  short_description: "Queue Android tasks and share virtual screens"
+  default_prompt: "Use $ai-adb to check Android device occupancy and queue my test."
