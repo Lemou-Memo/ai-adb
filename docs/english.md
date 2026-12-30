@@ -1,6 +1,14 @@
 # AI ADB
 
-Schedule Android work across local Codex sessions. Give each compatible app its own virtual display, or reserve the physical device for a whole script. New requests wait in order. Current holders can continue their work and release the device.
+**AI ADB helps Codex sessions and test scripts share one Android device and reduces the risk of tapping or capturing the wrong screen.**
+
+## What problem does it solve?
+
+Imagine one Codex session testing a Wi-Fi password field while another opens a video app on the same tablet. The first session taps where it last saw **Connect**. The tap now lands on a video, and the recording shows the wrong app.
+
+AI ADB checks device occupancy before it starts a task. If both tests need the main screen, one session can reserve the device for the entire test. The other waits in the queue until the first releases it. Compatible apps can also run in parallel on separate virtual displays, each with its own input, screenshots and recordings.
+
+Only clients using the same scheduler coordinate with each other. Manual touches, other computers and external programs calling adb directly can still interrupt a test.
 
 ## Install with Codex
 

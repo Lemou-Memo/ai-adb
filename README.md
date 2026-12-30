@@ -2,9 +2,20 @@
 
 [![CI](https://github.com/Lemou-Memo/ai-adb/actions/workflows/ci.yml/badge.svg)](https://github.com/Lemou-Memo/ai-adb/actions/workflows/ci.yml) [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**让多个 Codex 会话共用一台 Android 设备。** 需要真机主屏的任务按顺序运行，适合并行的应用可以各用一块虚拟屏。
+**AI ADB 帮多个 Codex 会话和自动化脚本共用一台 Android 真机，减少抢前台、点错页面和截错屏的问题。**
 
 [交给 Codex 安装](INSTALL.md) · [English](docs/english.md) · [源码构建](docs/build.md) · [离线模拟](#离线验证)
+
+## 它解决什么问题？
+
+假设你开了两个 Codex 窗口，共用一台通过 ADB 连接的平板。窗口 A 正在测试 Wi-Fi 密码输入框，窗口 B 突然打开了视频应用。A 仍按上一张截图里的坐标点击“连接”，这次点击就可能落在视频上。事后看录屏，也很难判断是哪次操作改变了页面。
+
+AI ADB 在任务开始前检查设备占用，省去你手动协调多个窗口的麻烦。
+
+- **都要用主屏时，按顺序测试。** A 可以从打开设置到验证结果一直独占真机。B 自动排队，等 A 释放后再启动应用。
+- **不同应用支持副屏时，可以并行测试。** A 和 B 各用一块虚拟屏，分别截图和录屏。发送手势前，工具会核对屏幕和前台应用，发现不匹配就停止发送。
+
+只有通过同一调度器发起的任务才会互相等待。手动触屏、其他电脑和直接调用 adb 的外部程序仍可能干扰测试。
 
 ## 一句话安装
 
